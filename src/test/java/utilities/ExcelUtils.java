@@ -1,93 +1,33 @@
-//package utilities;
-//
-//import java.io.FileInputStream;
-//
-//import org.apache.poi.ss.usermodel.CellType;
-//import org.apache.poi.ss.usermodel.Row;
-//import org.apache.poi.ss.usermodel.Sheet;
-//import org.apache.poi.ss.usermodel.Workbook;
-//import org.apache.poi.xssf.usermodel.XSSFCell;
-//import org.apache.poi.xssf.usermodel.XSSFWorkbook;
-//
-//public class ExcelUtils {
-//	
-//	public static int getRowCount1(String xl, String sheet) {
-//	try {
-//		FileInputStream fi=new FileInputStream(xl);
-//		XSSFWorkbook wb=new XSSFWorkbook(fi);
-//		
-//		return wb.getSheet(sheet).getLastRowNum();
-//	}
-//	catch(Exception e)
-//	{
-//	
-//	return 0;
-//}
-//}
-//	
-//
-//	
-//
-//	public static String getCellValString(String xl, String sheet, int i, int j) {
-//		
-//		try {
-//			FileInputStream fi=new FileInputStream(xl);
-//			XSSFWorkbook wb=new XSSFWorkbook(fi);
-//			XSSFCell cell=wb.getSheet(sheet).getRow(i).getCell(j);
-//			
-//			if(cell.getCellType()==CellType.STRING)
-//			{
-//				return cell.getStringCellValue();
-//			}
-//			else {
-//				return cell.getRawValue();
-//			}
-//		}
-//		catch(Exception e)
-//		{
-//		return null;
-//	}
-//	}}
-//
-//
-
 package utilities;
+
+import org.apache.poi.ss.usermodel.*;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 
 import java.io.FileInputStream;
 import java.io.IOException;
 
-import org.apache.poi.ss.usermodel.CellType;
-import org.apache.poi.xssf.usermodel.XSSFCell;
-import org.apache.poi.xssf.usermodel.XSSFWorkbook;
-
 public class ExcelUtils {
 
-    public static int getRowCount1(String xl, String sheet) {
-        try (FileInputStream fi = new FileInputStream(xl);
-             XSSFWorkbook wb = new XSSFWorkbook(fi)) {
+    public static Object[][] getExcelData(String filePath, String sheetName) throws IOException {
 
-            return wb.getSheet(sheet).getPhysicalNumberOfRows();
+        FileInputStream fis = new FileInputStream(filePath);
+        Workbook workbook = new XSSFWorkbook(fis);
+        Sheet sheet = workbook.getSheet(sheetName);
 
-        } catch (Exception e) {
-            return 0;
-        }
-    }
+        int rows = sheet.getPhysicalNumberOfRows();
+        int cols = sheet.getRow(0).getPhysicalNumberOfCells();
 
-    public static String getCellValString(String xl, String sheet, int i, int j) {
-        try (FileInputStream fi = new FileInputStream(xl);
-             XSSFWorkbook wb = new XSSFWorkbook(fi)) {
+        Object[][] data = new Object[rows - 1][cols];
 
-            XSSFCell cell = wb.getSheet(sheet).getRow(i).getCell(j);
-
-            if (cell.getCellType() == CellType.STRING) {
-                return cell.getStringCellValue();
-            } else {
-                return cell.toString();
+        for (int i = 1; i < rows; i++) {
+            for (int j = 0; j < cols; j++) {
+                data[i - 1][j] = sheet.getRow(i).getCell(j).toString();
             }
-
-        } catch (Exception e) {
-            return "";
         }
+
+        workbook.close();
+        fis.close();
+
+        return data;
     }
 }
-
